@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract DistanceMultiplier {
+    // Coordonnées de Paris et New York en degrés
+    int256 constant latParis = 488856; // Latitude de Paris (48.856 en degrés * 10^4 pour précision)
+    int256 constant lonParis = 230352; // Longitude de Paris (2.352 en degrés * 10^4)
+    int256 constant latNY = 407123;    // Latitude de New York (40.712 en degrés * 10^4)
+    int256 constant lonNY = -740064;   // Longitude de New York (-74.006 en degrés * 10^4)
+    
+    int256 constant EARTH_RADIUS = 6371; // Rayon de la Terre en kilomètres
+
+    // Fonction pour calculer la distance entre Paris et New York
+    function calculateDistance() public pure returns (uint256) {
+        return haversineDistance(latParis, lonParis, latNY, lonNY);
+    }
+
+    // Fonction pour multiplier la distance par un nombre aléatoire
+    function multiplyDistanceByRandom() public view returns (uint256) {
+        uint256 distance = calculateDistance();
+        uint256 randomMultiplier = getRandomNumber();
+        return distance * randomMultiplier;
+    }
+
+    // Fonction interne pour calculer la distance en utilisant la formule de Haversine
+    function haversineDistance(
+        int256 lat1,
+        int256 lon1,
+        int256 lat2,
+        int256 lon2
+    ) internal pure returns (uint256) {
+        // Convertir les coordonnées en radians (précision 10^-4)
+        int256 dLat = toRadians(lat2 - lat1);
+        int256 dLon = toRadians(lon2 - lon1);
+
+        int256 a = sin(dLat / 2) * sin(dLat / 2) +
+                   cos(toRadians(lat1)) * cos(toRadians(lat2)) *
+                   sin(dLon / 2) * sin(dLon / 2);
+        int256 c = 2 * atan2(sqrt(a), sqrt(1 - a));
+        return uint256(EARTH_RADIUS) * uint256(c) / 10**4; // Conversion en kilomètres
+    }
+
+    // Fonction interne pour générer un nombre pseudo-aléatoire (basé sur des paramètres du bloc)
+    function getRandomNumber() internal view returns (uint256) {
+        // Utilise les propriétés du bloc pour générer un nombre pseudo-aléatoire
+        return uint256(keccak256(abi.encodePacked(block.timestamp, block.difficulty))) % 100 + 1;
+    }
+
+    // Convertir les degrés en radians (précision 10^-4)
+    function toRadians(int256 degrees) internal pure returns (int256) {
+        return degrees * 31416 / 1800000; // Pi ≈ 3.1416, facteur de conversion
+    }
+
+    // Approximation de sin(x) (à compléter si nécessaire)
+    function sin(int256 x) internal pure returns (int256) {
+        // Placeholder, pour un vrai calcul : bibliothèque mathématique externe
+        return x;
+    }
+
+    // Approximation de cos(x)
+    function cos(int256 x) internal pure returns (int256) {
+        return x;
+    }
+
+    // Racine carrée approximative (stub pour l'instant)
+    function sqrt(int256 x) internal pure returns (int256) {
+        return x;
+    }
+
+    // Arctangente 2D (stub)
+    function atan2(int256 y, int256 x) internal pure returns (int256) {
+        return y + x;
+    }
+}
